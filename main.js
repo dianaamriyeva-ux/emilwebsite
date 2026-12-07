@@ -30,6 +30,7 @@
         toggle.classList.toggle('is-open', isOpen);
         toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
         document.body.style.overflow = isOpen ? 'hidden' : '';
+        document.body.classList.toggle('nav-open', isOpen);
       });
 
       // Close the menu after choosing a destination.
@@ -39,6 +40,7 @@
           toggle.classList.remove('is-open');
           toggle.setAttribute('aria-expanded', 'false');
           document.body.style.overflow = '';
+          document.body.classList.remove('nav-open');
         });
       });
     }
@@ -102,4 +104,37 @@
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
   });
+})();
+
+// Overlap effect: while the content slides up over the pinned intro,
+// the hero (carousel + big name) gently shrinks and fades back.
+(function () {
+  'use strict';
+
+  const intro = document.querySelector('.intro');
+  const hero = intro && intro.querySelector('.hero');
+  if (!hero) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  let ticking = false;
+
+  function update() {
+    ticking = false;
+    const pinned = getComputedStyle(intro).position === 'sticky';
+    const h = intro.offsetHeight || window.innerHeight;
+    const p = pinned ? Math.min(Math.max(window.scrollY / h, 0), 1) : 0;
+    hero.style.transform = p ? 'scale(' + (1 - 0.08 * p) + ')' : '';
+    hero.style.opacity = p ? String(1 - 0.6 * p) : '';
+  }
+
+  function onScroll() {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(update);
+    }
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  update();
 })();
