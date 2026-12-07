@@ -14,9 +14,14 @@
   <p class="preloader__name">EMIL AMRIEV</p>
 </div>
 
+<!-- INTRO: navbar + carousel + big name. Stays pinned while the
+     content below slides up and covers it. -->
+<div class="intro">
+
 <header class="site-header">
   <nav class="nav">
     <a href="index.html" class="nav__logo">EMIL AMRIEV</a>
+    <p class="nav__tagline">Профессиональный фотограф в Алматы</p>
     <ul class="nav__links">
       <li><a href="works.html">РАБОТЫ</a></li>
       <li><a href="about.html">О СЕБЕ</a></li>
@@ -29,14 +34,8 @@
   </nav>
 </header>
 
-<main>
-
   <!-- HERO -->
   <section class="hero">
-    <div class="hero__top">
-      <h1 class="hero__title">ЭМИЛЬ АМРИЕВ</h1>
-      <p class="hero__subtitle">ПРОФЕССИОНАЛЬНЫЙ ФОТОГРАФ В АЛМАТЫ</p>
-    </div>
 
     <div class="carousel" aria-label="Подборка фотографий">
       <div class="carousel__track">
@@ -68,7 +67,19 @@
 
       </div>
     </div>
+
+    <h1 class="hero__name">
+      <span class="visually-hidden">Эмиль Амриев</span>
+      <span class="hero__name-letters" aria-hidden="true"><span>Э</span><span>М</span><span>И</span><span>Л</span><span>Ь</span><span class="hero__name-space"></span><span>А</span><span>М</span><span>Р</span><span>И</span><span>Е</span><span>В</span></span>
+    </h1>
   </section>
+
+</div>
+
+<!-- Everything below scrolls up over the pinned intro -->
+<div class="page-content">
+
+<main>
 
   <!-- STATEMENT -->
   <section class="statement">
@@ -186,6 +197,8 @@
     <p class="footer__copy">© 2026 Emil Amriev. All rights reserved</p>
   </div>
 </footer>
+
+</div>
 
 
 <!-- Contact modal -->
