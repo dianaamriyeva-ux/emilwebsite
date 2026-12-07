@@ -106,35 +106,104 @@
   });
 })();
 
-// Overlap effect: while the content slides up over the pinned intro,
-// the hero (carousel + big name) gently shrinks and fades back.
+// Stacked panels: every .panel is sticky and the next one slides over it.
+// - a panel taller than the screen gets a negative `top`, so it only
+//   pins once its bottom edge reaches the bottom of the screen;
+// - the panel being covered gets --cover (0 → 1) so its content recedes;
+// - nav links (#works, #about, #contacts) scroll to their panel.
 (function () {
   'use strict';
 
-  const intro = document.querySelector('.intro');
-  const hero = intro && intro.querySelector('.hero');
-  if (!hero) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const panels = Array.from(document.querySelectorAll('.panel'));
+  if (!panels.length) return;
 
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let ticking = false;
 
-  function update() {
-    ticking = false;
-    const pinned = getComputedStyle(intro).position === 'sticky';
-    const h = intro.offsetHeight || window.innerHeight;
-    const p = pinned ? Math.min(Math.max(window.scrollY / h, 0), 1) : 0;
-    hero.style.transform = p ? 'scale(' + (1 - 0.08 * p) + ')' : '';
-    hero.style.opacity = p ? String(1 - 0.6 * p) : '';
+  function isPinned() {
+    return getComputedStyle(panels[0]).position === 'sticky';
   }
 
-  function onScroll() {
-    if (!ticking) {
-      ticking = true;
-      window.requestAnimationFrame(update);
+  function setTops() {
+    const vh = window.innerHeight;
+    const pinned = isPinned();
+    panels.forEach((panel) => {
+      panel.style.top = pinned ? Math.min(0, vh - panel.offsetHeight) + 'px' : '';
+    });
+  }
+
+  function updateCover() {
+    ticking = false;
+    if (reduceMotion || !isPinned()) {
+      panels.forEach((panel) => panel.style.removeProperty('--cover'));
+      return;
+    }
+    const vh = window.innerHeight;
+    for (let i = 0; i < panels.length - 1; i++) {
+      const rect = panels[i].getBoundingClientRect();
+      const nextTop = panels[i + 1].getBoundingClientRect().top;
+      const visible = Math.min(rect.height, vh);
+      const p = Math.min(Math.max((rect.bottom - nextTop) / visible, 0), 1);
+      if (p > 0) panels[i].style.setProperty('--cover', p.toFixed(3));
+      else panels[i].style.removeProperty('--cover');
     }
   }
 
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll);
-  update();
+  function requestUpdate() {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(updateCover);
+    }
+  }
+
+  // Where a panel starts in the normal page flow (sticky offsets ignored).
+  function panelStart(target) {
+    let y = 0;
+    for (const panel of panels) {
+      if (panel === target) return y;
+      y += panel.offsetHeight;
+    }
+    return null;
+  }
+
+  function scrollToPanel(id, smooth) {
+    const target = document.getElementById(id);
+    if (!target || !target.classList.contains('panel')) return false;
+    const y = panelStart(target);
+    if (y === null) return false;
+    window.scrollTo({ top: y, behavior: smooth && !reduceMotion ? 'smooth' : 'auto' });
+    return true;
+  }
+
+  document.querySelectorAll('a[href^="#"]').forEach((link) => {
+    const id = link.getAttribute('href').slice(1);
+    if (!id) return;
+    link.addEventListener('click', (e) => {
+      if (scrollToPanel(id, true)) {
+        e.preventDefault();
+        history.replaceState(null, '', '#' + id);
+      }
+    });
+  });
+
+  // Arriving from another page with e.g. index.html#about:
+  // skip the intro animation and jump straight to the section.
+  const hash = window.location.hash.slice(1);
+  if (hash && document.getElementById(hash)) {
+    const preloader = document.querySelector('.preloader');
+    if (preloader) preloader.remove();
+    document.body.classList.remove('is-loading');
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    window.addEventListener('load', () => {
+      setTops();
+      scrollToPanel(hash, false);
+      requestUpdate();
+    });
+  }
+
+  setTops();
+  updateCover();
+  window.addEventListener('scroll', requestUpdate, { passive: true });
+  window.addEventListener('resize', () => { setTops(); requestUpdate(); });
+  window.addEventListener('load', () => { setTops(); requestUpdate(); });
 })();
