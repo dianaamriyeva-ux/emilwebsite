@@ -107,9 +107,12 @@ button:focus-visible {
 /* -----------------------------------------------------------
    4. Header / Navigation
    ----------------------------------------------------------- */
+/* Navbar stays fixed at the top of the screen while scrolling */
 .site-header {
-  position: relative;
-  z-index: 50;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--color-bg);
 }
 
 /* Logo and links are pinned to the screen edges (no max-width),
@@ -119,11 +122,11 @@ button:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 28px var(--edge) 0;
+  padding: 28px var(--edge) 20px;
 }
 
 @media (max-width: 600px) {
-  .nav { padding: 20px var(--gutter-mobile) 0; }
+  .nav { padding: 20px var(--gutter-mobile) 14px; }
 }
 
 /* Statement in the middle of the navbar (home page) */
@@ -253,18 +256,15 @@ button:focus-visible {
   opacity: calc(1 - 0.6 * var(--cover, 0));
 }
 
+/* intro fills the screen below the navbar */
 .intro {
-  height: 100vh;
-  height: 100svh;
-  min-height: 600px;
+  height: calc(100vh - var(--header-h, 70px));
+  height: calc(100svh - var(--header-h, 70px));
+  min-height: 520px;
   display: flex;
   flex-direction: column;
 }
 
-/* Header must not paint over the panels that slide up... */
-.intro .site-header { z-index: 0; }
-/* ...except while the mobile menu is open. */
-body.nav-open .intro .site-header { z-index: 200; }
 
 /* Very short screens: no pinning, just normal flow */
 @media (max-height: 600px) {
@@ -276,7 +276,7 @@ body.nav-open .intro .site-header { z-index: 200; }
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding-top: clamp(32px, 12vh, 110px);
+  padding-top: clamp(24px, 9vh, 90px);
   transform-origin: center bottom;
 }
 
@@ -567,8 +567,8 @@ body.nav-open .intro .site-header { z-index: 200; }
     padding: 40px 30px;
     gap: 16px 12px;
   }
-  /* a lone logo on the last row sits in the middle */
-  .client-logo:last-child:nth-child(3n+1) { grid-column: 2; }
+  /* 3 per row on mobile: drop the last logo so no row has a single one */
+  .client-logo:last-child { display: none; }
 }
 
 /* -----------------------------------------------------------
