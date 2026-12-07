@@ -124,11 +124,20 @@
     return getComputedStyle(panels[0]).position === 'sticky';
   }
 
+  const header = document.querySelector('.site-header');
+
+  // Height of the fixed navbar: panels pin just below it.
+  function headerHeight() {
+    return header ? header.offsetHeight : 0;
+  }
+
   function setTops() {
     const vh = window.innerHeight;
+    const hh = headerHeight();
     const pinned = isPinned();
+    document.documentElement.style.setProperty('--header-h', hh + 'px');
     panels.forEach((panel) => {
-      panel.style.top = pinned ? Math.min(0, vh - panel.offsetHeight) + 'px' : '';
+      panel.style.top = pinned ? Math.min(hh, vh - panel.offsetHeight) + 'px' : '';
     });
   }
 
@@ -139,10 +148,11 @@
       return;
     }
     const vh = window.innerHeight;
+    const hh = headerHeight();
     for (let i = 0; i < panels.length - 1; i++) {
       const rect = panels[i].getBoundingClientRect();
       const nextTop = panels[i + 1].getBoundingClientRect().top;
-      const visible = Math.min(rect.height, vh);
+      const visible = Math.min(rect.bottom - Math.max(rect.top, hh), vh - hh) || 1;
       const p = Math.min(Math.max((rect.bottom - nextTop) / visible, 0), 1);
       if (p > 0) panels[i].style.setProperty('--cover', p.toFixed(3));
       else panels[i].style.removeProperty('--cover');
@@ -171,7 +181,10 @@
     if (!target || !target.classList.contains('panel')) return false;
     const y = panelStart(target);
     if (y === null) return false;
-    window.scrollTo({ top: y, behavior: smooth && !reduceMotion ? 'smooth' : 'auto' });
+    // the navbar sits above the first panel in the flow, so the
+    // panel's own start is exactly where it reaches the navbar
+    const top = Math.max(0, y);
+    window.scrollTo({ top, behavior: smooth && !reduceMotion ? 'smooth' : 'auto' });
     return true;
   }
 
