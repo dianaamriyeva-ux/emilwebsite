@@ -9,7 +9,10 @@
   // Intro preloader: lock scrolling while the name is showing, then
   // release it and remove the overlay once the curtain has risen.
   const preloader = document.querySelector('.preloader');
-  if (preloader) {
+  // coming from another page: the curtain transition plays instead
+  if (preloader && document.documentElement.classList.contains('pt-enter')) {
+    preloader.remove();
+  } else if (preloader) {
     document.body.classList.add('is-loading');
 
     preloader.addEventListener('animationend', (event) => {
@@ -305,4 +308,46 @@
     window.removeEventListener('scroll', revealAtEnd);
   }
   window.addEventListener('scroll', revealAtEnd, { passive: true });
+})();
+
+
+// Page transition: clicking a link to another page of the site rolls a
+// dark curtain down, then loads the page; the new page rolls it back up
+// (see the inline script in each page's <head> and styles.css).
+(function () {
+  'use strict';
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  let leaving = false;
+
+  document.addEventListener('click', (e) => {
+    if (leaving || e.defaultPrevented || e.button !== 0) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+
+    const link = e.target.closest('a[href]');
+    if (!link || link.target === '_blank' || link.hasAttribute('download')) return;
+
+    const url = new URL(link.href, window.location.href);
+    if (url.protocol !== window.location.protocol || url.host !== window.location.host) return;
+    // same page (only the #hash differs): handled by in-page scrolling
+    if (url.pathname === window.location.pathname) return;
+
+    e.preventDefault();
+    leaving = true;
+    try { sessionStorage.setItem('pageTransition', '1'); } catch (err) { /* private mode */ }
+
+    const curtain = document.createElement('div');
+    curtain.className = 'page-curtain';
+    curtain.setAttribute('aria-hidden', 'true');
+    curtain.addEventListener('animationend', () => { window.location.href = url.href; });
+    document.body.appendChild(curtain);
+  });
+
+  // Back/forward can restore this page from cache with the curtain down.
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    leaving = false;
+    document.querySelectorAll('.page-curtain').forEach((c) => c.remove());
+  });
 })();

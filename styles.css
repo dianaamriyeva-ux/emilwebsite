@@ -169,16 +169,19 @@ button:focus-visible {
   letter-spacing: 0.04em;
 }
 
+.nav__logo,
+.nav__tagline,
+.nav__links a { line-height: 1.3; }
+
 .nav__links a {
   position: relative;
-  padding-bottom: 4px;
 }
 
 .nav__links a::after {
   content: '';
   position: absolute;
   left: 0; right: 100%;
-  bottom: 0;
+  bottom: -4px;
   height: 1px;
   background: currentColor;
   transition: right 0.25s ease;
@@ -248,6 +251,16 @@ button:focus-visible {
 .clients   { z-index: 3; }
 .about     { z-index: 4; }
 .contacts  { z-index: 5; }
+
+/* every home section fills the screen below the navbar and centres
+   its content, so it sits in the middle before the next one rolls in */
+.panel:not(.intro) {
+  min-height: calc(100vh - var(--header-h, 70px));
+  min-height: calc(100svh - var(--header-h, 70px));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
 
 /* content of a panel that is being covered gently recedes */
 /* (uses `scale` + filter so it never clashes with the reveal
@@ -455,11 +468,8 @@ button:focus-visible {
    7. Statement
    ----------------------------------------------------------- */
 .statement {
-  min-height: 520px;
-  display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 80px var(--edge);
+  padding: 60px var(--edge);
   text-align: center;
 }
 
@@ -474,7 +484,7 @@ button:focus-visible {
 }
 
 @media (max-width: 600px) {
-  .statement { min-height: 500px; padding: 60px 40px; }
+  .statement { padding: 40px; }
   .statement p { font-size: 22px; line-height: 1.4; }
 }
 
@@ -482,7 +492,7 @@ button:focus-visible {
    8. Works grid (full width, 4:3 photos, no gaps)
    ----------------------------------------------------------- */
 .works {
-  padding: 90px 0 100px;
+  padding: 50px 0;
 }
 
 .works .section-title { margin-bottom: 40px; }
@@ -524,7 +534,7 @@ button:focus-visible {
 }
 
 @media (max-width: 700px) {
-  .works { padding: 64px 0 40px; }
+  .works { padding: 40px 0 24px; }
   .works .section-title { margin-bottom: 28px; }
   .works__grid { grid-template-columns: repeat(2, 1fr); column-gap: 1px; }
   .work-card:nth-child(-n+4) { flex-direction: column; }
@@ -535,10 +545,10 @@ button:focus-visible {
    9. Clients band
    ----------------------------------------------------------- */
 .clients {
-  padding-top: 150px;
+  padding: 60px 0;
 }
 
-.clients .section-title { margin-bottom: 110px; }
+.clients .section-title { margin-bottom: 80px; }
 
 .clients__grid {
   list-style: none;
@@ -558,8 +568,8 @@ button:focus-visible {
 }
 
 @media (max-width: 700px) {
-  .clients { padding-top: 90px; }
-  .clients .section-title { margin-bottom: 70px; }
+  .clients { padding: 40px 0; }
+  .clients .section-title { margin-bottom: 50px; }
   .clients__grid {
     grid-template-columns: repeat(3, 1fr);
     padding: 40px 30px;
@@ -573,10 +583,10 @@ button:focus-visible {
    10. About
    ----------------------------------------------------------- */
 .about {
-  padding: 260px var(--edge) 240px;
+  padding: 60px var(--edge);
 }
 
-.about .section-title { margin-bottom: 110px; }
+.about .section-title { margin-bottom: 80px; }
 
 .about__layout {
   display: grid;
@@ -621,7 +631,7 @@ button:focus-visible {
 }
 
 @media (max-width: 700px) {
-  .about { padding: 120px 26px 100px; }
+  .about { padding: 40px 26px; }
   .about .section-title { margin-bottom: 50px; }
   .about__layout { grid-template-columns: 1fr; gap: 30px; }
   .about__text { font-size: 17px; }
@@ -634,11 +644,11 @@ button:focus-visible {
    ----------------------------------------------------------- */
 .contacts.panel {
   background: var(--color-bg-band);
-  padding: 90px var(--edge) 20px;
+  padding: 60px var(--edge) 70px;
   text-align: center;
 }
 
-.contacts .section-title { margin-bottom: 120px; }
+.contacts .section-title { margin-bottom: 90px; }
 
 .contacts__social {
   display: flex;
@@ -659,20 +669,23 @@ button:focus-visible {
 
 .contacts__line a:hover { text-decoration: underline; }
 
+/* copyright sits in the bottom-left corner of the screen */
 .contacts__copy {
-  margin-top: 60px;
+  position: absolute;
+  left: var(--edge);
+  bottom: 20px;
   font-size: 13px;
   color: var(--color-text-soft);
   text-align: left;
 }
 
 @media (max-width: 700px) {
-  .contacts.panel { padding: 70px 20px 16px; }
+  .contacts.panel { padding: 40px 20px 60px; }
   .contacts .section-title { margin-bottom: 50px; }
   .contacts__social { gap: 30px; margin-bottom: 60px; }
   .contacts__social img { width: 36px; height: 36px; }
   .contacts__line { font-size: 22px; margin-bottom: 30px; }
-  .contacts__copy { text-align: center; margin-top: 40px; }
+  .contacts__copy { left: 0; right: 0; bottom: 16px; text-align: center; }
 }
 
 /* -----------------------------------------------------------
@@ -1123,4 +1136,45 @@ body.modal-open {
 
 @media (prefers-reduced-motion: reduce) {
   .reveal, .reveal--wipe { opacity: 1; translate: none; clip-path: none; }
+}
+
+
+/* -----------------------------------------------------------
+   Page transition: a dark screen rolls down over the page when a
+   link to another page is clicked, then rolls back up on arrival.
+   ----------------------------------------------------------- */
+.page-curtain,
+html.pt-enter body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: var(--color-text);
+}
+
+.page-curtain {
+  transform: translateY(-100%);
+  animation: curtain-down 0.6s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+}
+
+html.pt-enter body::after {
+  pointer-events: none;
+  animation: curtain-up 0.7s cubic-bezier(0.76, 0, 0.24, 1) 0.1s forwards;
+}
+
+/* arriving through the curtain replaces the intro name animation */
+html.pt-enter .preloader { display: none; }
+
+@keyframes curtain-down {
+  from { transform: translateY(-100%); }
+  to   { transform: translateY(0); }
+}
+
+@keyframes curtain-up {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-curtain, html.pt-enter body::after { display: none; }
 }
