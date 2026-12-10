@@ -220,3 +220,89 @@
   window.addEventListener('resize', () => { setTops(); requestUpdate(); });
   window.addEventListener('load', () => { setTops(); requestUpdate(); });
 })();
+
+
+// Reveal-on-scroll animations.
+// - statement, titles, about, contacts: fade in
+// - clients strip: fade in + move up
+// - works: each photo wipes in left → right with a slight fade, one
+//   after another (top-left to bottom-right); its title fades with it
+(function () {
+  'use strict';
+
+  if (!('IntersectionObserver' in window)) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const groups = [];
+
+  function add(selector, classes, stagger) {
+    const els = Array.from(document.querySelectorAll(selector));
+    els.forEach((el, i) => {
+      el.classList.add(...classes);
+      if (stagger) el.style.setProperty('--reveal-delay', i * stagger + 'ms');
+    });
+    return els;
+  }
+
+  // simple fades, each element triggers on its own
+  add([
+    '.statement p',
+    '.works .section-title',
+    '.clients .section-title',
+    '.about .section-title',
+    '.about__photo',
+    '.about__text',
+    '.contacts .section-title',
+    '.contacts__social',
+    '.contacts__line',
+    '.contacts__copy'
+  ].join(','), ['reveal']).forEach((el) => groups.push([el]));
+
+  add('.clients__grid', ['reveal', 'reveal--up']).forEach((el) => groups.push([el]));
+
+  // works: the whole grid triggers once, the delays make the chain
+  const grid = document.querySelector('.works__grid');
+  if (grid) {
+    const STEP = 140;
+    const items = [];
+    grid.querySelectorAll('.work-card').forEach((card, i) => {
+      const media = card.querySelector('.work-card__media');
+      const label = card.querySelector('.work-card__label');
+      [media, label].forEach((el) => {
+        if (!el) return;
+        el.classList.add(el === media ? 'reveal--wipe' : 'reveal');
+        el.style.setProperty('--reveal-delay', i * STEP + 'ms');
+        items.push(el);
+      });
+    });
+    groups.push([grid, items]);
+  }
+
+  const targets = new Map();
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const els = targets.get(entry.target) || [entry.target];
+      els.forEach((el) => el.classList.add('is-visible'));
+      observer.unobserve(entry.target);
+    });
+  }, { rootMargin: '0px 0px -12% 0px', threshold: 0.15 });
+
+  groups.forEach(([trigger, els]) => {
+    targets.set(trigger, els || [trigger]);
+    observer.observe(trigger);
+  });
+
+  // Things at the very bottom of the page can never scroll far enough
+  // up to trigger, so reveal whatever is left once the end is reached.
+  function revealAtEnd() {
+    const doc = document.documentElement;
+    if (window.scrollY + window.innerHeight < doc.scrollHeight - 4) return;
+    targets.forEach((els, trigger) => {
+      els.forEach((el) => el.classList.add('is-visible'));
+      observer.unobserve(trigger);
+    });
+    window.removeEventListener('scroll', revealAtEnd);
+  }
+  window.addEventListener('scroll', revealAtEnd, { passive: true });
+})();

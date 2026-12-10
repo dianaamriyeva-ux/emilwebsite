@@ -26,11 +26,16 @@
   --gutter-tablet: 48px;
   --gutter-mobile: 20px;
   --edge: 30px;          /* navbar + big name hug the screen edges */
+  /* one size for the navbar text and the works titles */
+  --label-font: 18px;
 
   /* Carousel */
   --carousel-gap: 14px;
   --carousel-speed: 42s;
 }
+
+@media (max-width: 1100px) { :root { --label-font: 14px; } }
+@media (max-width: 700px)  { :root { --label-font: 15px; } }
 
 /* -----------------------------------------------------------
    2. Reset
@@ -134,14 +139,10 @@ button:focus-visible {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 15px;
+  font-size: var(--label-font);
   letter-spacing: 0.02em;
   white-space: nowrap;
   pointer-events: none;
-}
-
-@media (max-width: 1100px) {
-  .nav__tagline { font-size: 14px; }
 }
 
 @media (max-width: 700px) {
@@ -151,12 +152,11 @@ button:focus-visible {
     transform: none;
     order: 3;
     flex-basis: 100%;
-    font-size: 13px;
   }
 }
 
 .nav__logo {
-  font-size: 13px;
+  font-size: var(--label-font);
   letter-spacing: 0.04em;
   font-weight: 500;
   white-space: nowrap;
@@ -165,7 +165,7 @@ button:focus-visible {
 .nav__links {
   display: flex;
   gap: 32px;
-  font-size: 13px;
+  font-size: var(--label-font);
   letter-spacing: 0.04em;
 }
 
@@ -250,10 +250,12 @@ button:focus-visible {
 .contacts  { z-index: 5; }
 
 /* content of a panel that is being covered gently recedes */
+/* (uses `scale` + filter so it never clashes with the reveal
+   animations, which use `translate` + `opacity`) */
 .panel:not(.intro) > *,
 .intro .hero {
-  transform: scale(calc(1 - 0.05 * var(--cover, 0)));
-  opacity: calc(1 - 0.6 * var(--cover, 0));
+  scale: calc(1 - 0.05 * var(--cover, 0));
+  filter: opacity(calc(1 - 0.6 * var(--cover, 0)));
 }
 
 /* intro fills the screen below the navbar */
@@ -516,13 +518,9 @@ button:focus-visible {
 .work-card__label {
   display: block;
   padding: 14px 10px;
-  font-size: 18px;
+  font-size: var(--label-font);
   letter-spacing: 0.03em;
   text-align: center;
-}
-
-@media (max-width: 1100px) {
-  .work-card__label { font-size: 14px; }
 }
 
 @media (max-width: 700px) {
@@ -530,7 +528,7 @@ button:focus-visible {
   .works .section-title { margin-bottom: 28px; }
   .works__grid { grid-template-columns: repeat(2, 1fr); column-gap: 1px; }
   .work-card:nth-child(-n+4) { flex-direction: column; }
-  .work-card__label { font-size: 15px; padding: 10px 8px 16px; }
+  .work-card__label { padding: 10px 8px 16px; }
 }
 
 /* -----------------------------------------------------------
@@ -651,7 +649,7 @@ button:focus-visible {
 
 .contacts__social a { transition: opacity 0.2s ease; }
 .contacts__social a:hover { opacity: 0.6; }
-.contacts__social svg { width: 38px; height: 38px; display: block; }
+.contacts__social img { width: 40px; height: 40px; display: block; }
 
 .contacts__line {
   font-size: 26px;
@@ -671,8 +669,8 @@ button:focus-visible {
 @media (max-width: 700px) {
   .contacts.panel { padding: 70px 20px 16px; }
   .contacts .section-title { margin-bottom: 50px; }
-  .contacts__social { gap: 38px; margin-bottom: 60px; }
-  .contacts__social svg { width: 34px; height: 34px; }
+  .contacts__social { gap: 30px; margin-bottom: 60px; }
+  .contacts__social img { width: 36px; height: 36px; }
   .contacts__line { font-size: 22px; margin-bottom: 30px; }
   .contacts__copy { text-align: center; margin-top: 40px; }
 }
@@ -1091,4 +1089,38 @@ body.modal-open {
 
 @media (max-width: 600px) {
   .back-to-top-row { padding: 0 var(--gutter-mobile); }
+}
+
+
+/* -----------------------------------------------------------
+   Reveal-on-scroll animations (home page)
+   main.js adds .reveal* classes and flips .is-visible when an
+   element scrolls into view. Without JS nothing is hidden.
+   ----------------------------------------------------------- */
+.reveal {
+  opacity: 0;
+  transition: opacity 1s ease, translate 1s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+/* clients strip: fade in while moving up */
+.reveal--up { translate: 0 48px; }
+
+/* works photos: wipe in from left to right with a slight fade */
+.reveal--wipe {
+  opacity: 0.3;
+  clip-path: inset(0 100% 0 0);
+  transition: opacity 1s ease, clip-path 1.1s cubic-bezier(0.65, 0, 0.35, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal.is-visible,
+.reveal--wipe.is-visible {
+  opacity: 1;
+  translate: none;
+  clip-path: inset(0 0 0 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .reveal--wipe { opacity: 1; translate: none; clip-path: none; }
 }
