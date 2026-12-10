@@ -37,6 +37,8 @@
 <title>Название услуги — Эмиль Амриев</title>
 <meta name="description" content="Краткое описание съёмки для поисковиков.">
 <link rel="stylesheet" href="styles.css">
+<!-- page transition: if we arrived from another page of the site, start covered by the curtain -->
+<script>try{if(sessionStorage.getItem('pageTransition')){document.documentElement.classList.add('pt-enter');sessionStorage.removeItem('pageTransition');}}catch(e){}</script>
 </head>
 <body>
 
