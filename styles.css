@@ -642,7 +642,7 @@ button:focus-visible {
 /* -----------------------------------------------------------
    10b. Contacts (home page footer)
    ----------------------------------------------------------- */
-.contacts.panel {
+.contacts {
   background: var(--color-bg-band);
   padding: 60px var(--edge) 70px;
   text-align: center;
@@ -669,6 +669,16 @@ button:focus-visible {
 
 .contacts__line a:hover { text-decoration: underline; }
 
+/* same contacts block used as the footer on other pages (not pinned) */
+.contacts:not(.panel) {
+  position: relative;
+  min-height: calc(100vh - var(--header-h, 70px));
+  min-height: calc(100svh - var(--header-h, 70px));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
 /* copyright sits in the bottom-left corner of the screen */
 .contacts__copy {
   position: absolute;
@@ -680,7 +690,7 @@ button:focus-visible {
 }
 
 @media (max-width: 700px) {
-  .contacts.panel { padding: 40px 20px 60px; }
+  .contacts { padding: 40px 20px 60px; }
   .contacts .section-title { margin-bottom: 50px; }
   .contacts__social { gap: 30px; margin-bottom: 60px; }
   .contacts__social img { width: 36px; height: 36px; }
@@ -1149,11 +1159,12 @@ html.pt-enter body::after {
   position: fixed;
   inset: 0;
   z-index: 2000;
-  background: var(--color-text);
+  background: var(--color-bg);
+  box-shadow: 0 0 60px rgba(20, 20, 20, 0.12); /* soft edge so the roll is visible */
 }
 
 .page-curtain {
-  transform: translateY(-100%);
+  transform: translateY(calc(-100% - 80px));
   animation: curtain-down 0.6s cubic-bezier(0.76, 0, 0.24, 1) forwards;
 }
 
@@ -1165,14 +1176,15 @@ html.pt-enter body::after {
 /* arriving through the curtain replaces the intro name animation */
 html.pt-enter .preloader { display: none; }
 
+/* the extra 80px moves the soft shadow fully off screen too */
 @keyframes curtain-down {
-  from { transform: translateY(-100%); }
+  from { transform: translateY(calc(-100% - 80px)); }
   to   { transform: translateY(0); }
 }
 
 @keyframes curtain-up {
   from { transform: translateY(0); }
-  to   { transform: translateY(-100%); }
+  to   { transform: translateY(calc(-100% - 80px)); }
 }
 
 @media (prefers-reduced-motion: reduce) {

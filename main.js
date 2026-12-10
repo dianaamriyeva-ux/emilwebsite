@@ -118,7 +118,22 @@
   'use strict';
 
   const panels = Array.from(document.querySelectorAll('.panel'));
-  if (!panels.length) return;
+  if (!panels.length) {
+    // pages without stacked panels (e.g. works.html): plain smooth
+    // scrolling for in-page links such as #contacts
+    const header = document.querySelector('.site-header');
+    if (header) document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+    document.querySelectorAll('a[href^="#"]').forEach((link) => {
+      const target = document.getElementById(link.getAttribute('href').slice(1));
+      if (!target) return;
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+      });
+    });
+    return;
+  }
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let ticking = false;
